@@ -1,0 +1,43 @@
+name: update-manifests
+
+# Points bucket/wezterm-mkasa.json at the newest release of mkasa/wezterm.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update wezterm-mkasa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api 'repos/mkasa/wezterm/releases?per_page=30' \
+            --jq '[.[] | select(.draft | not) | select(.tag_name | startswith("mkasa-"))][0].tag_name')
+          version=${tag#mkasa-}
+          zip="WezTerm-windows-$version.zip"
+          url="https://github.com/mkasa/wezterm/releases/download/$tag/$zip"
+          manifest=bucket/wezterm-mkasa.json
+          if [ "$(jq -r .version "$manifest")" = "$version" ]; then
+            echo "already at $version"
+            exit 0
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/$zip" "$url"
+          hash=$(sha256sum "$RUNNER_TEMP/$zip" | cut -d' ' -f1)
+          jq --indent 4 --arg v "$version" --arg u "$url" --arg h "$hash" \
+            --arg d "WezTerm-windows-$version" \
+            '.version = $v | .architecture."64bit".url = $u | .architecture."64bit".hash = $h | .architecture."64bit".extract_dir = $d' \
+            "$manifest" > "$manifest.new"
+          mv "$manifest.new" "$manifest"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "wezterm-mkasa: update to $version"
+          git push
