@@ -1,13 +1,13 @@
 {
-    "version": "20261119-103208-5ac75747",
+    "version": "20261201-094004-d7534a55",
     "description": "Unofficial WezTerm test build (kitty graphics unicode placeholders + WSL2 /dev/shm fallback for t=s)",
     "homepage": "https://github.com/mkasa/wezterm",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/mkasa/wezterm/releases/download/mkasa-20261119-103208-5ac75747/WezTerm-windows-20261119-103208-5ac75747.zip",
-            "hash": "c2973d6ea767b406e7d7fe865608ed125f77dedfe0fee55b5310bf64d0be4d5f",
-            "extract_dir": "WezTerm-windows-20261119-103208-5ac75747"
+            "url": "https://github.com/mkasa/wezterm/releases/download/mkasa-20261201-094004-d7534a55/WezTerm-windows-20261201-094004-d7534a55.zip",
+            "hash": "faff1bf042d5d6d32531b00886835ec5c79afd4b8f95e8e051340e399eb01588",
+            "extract_dir": "WezTerm-windows-20261201-094004-d7534a55"
         }
     },
     "bin": [
