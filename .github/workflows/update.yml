@@ -1,6 +1,8 @@
 name: update-manifests
 
-# Points bucket/wezterm-mkasa.json at the newest release of mkasa/wezterm.
+# Points bucket/wezterm-mkasa.json at the highest numbered release of
+# mkasa/wezterm.  Releases are tagged mkasa-X.Y.Z; the older releases that
+# were tagged by date are ignored.
 
 on:
   schedule:
@@ -20,8 +22,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(gh api 'repos/mkasa/wezterm/releases?per_page=30' \
-            --jq '[.[] | select(.draft | not) | select(.tag_name | startswith("mkasa-"))][0].tag_name')
+          # The API doesn't list releases in version order, so sort them
+          # here by the numeric value of each component.
+          tag=$(gh api 'repos/mkasa/wezterm/releases?per_page=100' \
+            --jq '[.[] | select(.draft | not) | select(.tag_name | test("^mkasa-[0-9]+[.][0-9]+[.][0-9]+$"))]
+                  | sort_by(.tag_name | ltrimstr("mkasa-") | split(".") | map(tonumber))
+                  | last | .tag_name // empty')
+          if [ -z "$tag" ]; then
+            echo "no mkasa-X.Y.Z release found"
+            exit 0
+          fi
           version=${tag#mkasa-}
           zip="WezTerm-windows-$version.zip"
           url="https://github.com/mkasa/wezterm/releases/download/$tag/$zip"
