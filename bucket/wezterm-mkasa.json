@@ -21,5 +21,13 @@
             "wezterm-gui.exe",
             "WezTerm"
         ]
-    ]
+    ],
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/mkasa/wezterm/releases/download/mkasa-$version/WezTerm-windows-$version.zip",
+                "extract_dir": "WezTerm-windows-$version"
+            }
+        }
+    }
 }
